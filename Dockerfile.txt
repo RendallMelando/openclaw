@@ -1,0 +1,17 @@
+FROM node:22-bookworm
+
+RUN apt-get update && apt-get install -y unzip curl
+RUN curl -fsSL https://bun.sh/install | bash
+ENV PATH="/root/.bun/bin:${PATH}"
+
+WORKDIR /app
+
+# Copy built output AND runtime dependencies
+COPY dist ./dist
+COPY node_modules ./node_modules
+COPY package.json .
+COPY openclaw.mjs .
+COPY openclaw.json .
+
+CMD ["bun", "openclaw", "gateway", "--port", "3000", "--allow-unconfigured", "--token", "dev", "--bind", "lan"]
+
